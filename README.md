@@ -1,150 +1,118 @@
-CIFAR-10 Classification System with ResNet18, Unknown Detection, and API Deployment
+# Open-Set Image Classification System using PyTorch ResNet18
 
-#  ProjectOverview
+## Overview
 
-This project is an end-to-end deep learning pipeline for image classification using CIFAR-10, extended with CIFAR-100-based unknown class detection. It includes training, evaluation, interpretability visualizations, model persistence, and a FastAPI inference service.
+This project is an end-to-end deep learning image classification system built using PyTorch and ResNet18. The model performs classification on the ten CIFAR-10 categories while also detecting previously unseen images through an additional "Unknown" class.
 
-The system evolves from a baseline CNN to a ResNet18 architecture and incorporates uncertainty estimation (entropy-based unknown detection) to handle out-of-distribution inputs.
+The project demonstrates the complete machine learning lifecycle, including data preprocessing, augmentation, model training, checkpointing, evaluation, error analysis, visualization, API deployment, and cloud hosting. The final solution is deployed using FastAPI, Gradio, and Hugging Face Spaces.
 
-#  ProblemStatement
+---
 
-Standard image classifiers assume all test inputs belong to known training classes. In real-world scenarios, this assumption breaks due to out-of-distribution (OOD) inputs. This project addresses:
+## Problem Statement
 
-Multi-class image classification (CIFAR-10)
-Handling unknown/unseen classes using CIFAR-100 samples
-Reducing misclassification and overconfidence
-Improving robustness using ResNet18 and regularization techniques
+Traditional image classifiers assume every input belongs to one of the classes seen during training. In real-world applications, models frequently encounter images that do not belong to any known category.
 
-#  Dataset
+This project addresses that challenge through Open-Set Recognition by:
 
-CIFAR-10: 10 classes (airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck)
-CIFAR-100: Used to simulate unknown class samples
+- Classifying images into CIFAR-10 categories
+- Detecting unseen objects as an Unknown class
+- Providing confidence scores and probability distributions
+- Supporting production-style deployment and inference
 
-Unknown class construction:
+---
 
-Random subset of CIFAR-100 images
-Assigned label: 10 ("unknown")
-Combined with CIFAR-10 for training and evaluation
+## Dataset
 
-Final label space:
+### Known Classes
 
-10 CIFAR-10 classes + 1 unknown class = 11 total classes
+The model is trained on CIFAR-10, which contains:
 
-#  Architecture
-CNN Baseline (initial experiments)
-Conv2D + MaxPooling
-Dense layers
-Dropout regularization
-Final Model: ResNet18 (custom implementation)
+- 50,000 training images
+- 10,000 test images
+- 10 object categories
 
-Key components:
+Classes:
 
-Residual blocks with skip connections
-Batch Normalization
-Global Average Pooling
-Softmax classification head
+- Airplane
+- Automobile
+- Bird
+- Cat
+- Deer
+- Dog
+- Frog
+- Horse
+- Ship
+- Truck
 
-Why ResNet:
+### Unknown Class
 
-Prevents vanishing gradients
-Enables deeper feature extraction
-Improves convergence stability compared to plain CNNs
+To simulate unseen objects, images were sampled from CIFAR-100.
 
-#  TrainingPipeline
+Dataset composition:
 
-The training system includes:
+- 50,000 CIFAR-10 training images
+- 5,000 CIFAR-100 images labeled as Unknown
+- 10,000 CIFAR-10 test images
+- 1,000 CIFAR-100 images labeled as Unknown
 
-Model checkpointing
-Early stopping
-Learning rate scheduling (ReduceLROnPlateau)
-Resume training from last epoch
-Persistent training history logging
+Final dataset:
 
-Optimization:
+- 55,000 training samples
+- 11,000 test samples
+- 11 classes total
 
-Adam optimizer
-Sparse categorical crossentropy loss
-Batch size: 256
-Epochs: configurable (20–50 typical)
+---
 
-#  UnknownClassDetection
+## Features
 
-Instead of a separate model, unknown detection is handled using:
+### Deep Learning Pipeline
 
-Softmax probability distribution
-Entropy-based uncertainty scoring
-Confidence thresholding
+- Custom ResNet18 implementation in PyTorch
+- Open-set image classification
+- Unknown class detection
+- Probability-based prediction
+- Confidence score estimation
 
-Logic:
+### Training Features
 
-If max probability < threshold OR entropy > threshold → classify as "unknown"
+- Data augmentation
+- Random cropping
+- Horizontal flipping
+- Color jittering
+- Label smoothing
+- Weight decay regularization
+- Learning rate scheduling
+- Early stopping
+- Checkpoint recovery
 
-This improves real-world robustness for unseen inputs.
+### Evaluation Features
 
-# EvaluationMetrics
+- Classification report
+- Confusion matrix
+- Error analysis
+- Training history visualization
+- Misclassification inspection
+- Correct prediction visualization
 
-The system uses:
+### Deployment Features
 
-Precision
-Recall
-F1-score
-Confusion matrix
-Class-wise accuracy
+- FastAPI inference API
+- Gradio frontend
+- Hugging Face Spaces deployment
+- Image upload support
+- Top-3 prediction display
 
-Insights:
+---
 
-Known classes achieve significantly higher accuracy than unknown class
-Misclassification often occurs between visually similar classes (cat/dog, bird/deer)
+## Project Structure
 
-# Visualizations
-
-Generated outputs include:
-
-Dataset sample grid
-Correct vs incorrect predictions
-Misclassification analysis
-Training vs validation accuracy curves
-Loss curves
-Confusion matrix heatmap
-
-These help diagnose:
-
-Overfitting
-Underfitting
-Class imbalance behavior
-Model convergence stability
-
-# APIDeployment
-
-FastAPI-based inference service includes:
-
-Endpoints:
-
-GET / → Health check
-GET /health → Model status
-POST /predict → Image classification
-
-Features:
-
-Upload image inference
-Temporary file handling
-Top-k prediction probabilities
-JSON response format
-
-# TechStack
-
-Python
-Pytorch
-NumPy
-Scikit-learn
-Matplotlib
-FastAPI
-Pillow
-Pickle (for history tracking)
-
-# ProjectStructure
-
+```text
 project/
+
+├── app.py
+├── api.py
+├── main.py
+├── requirements.txt
 │
 ├── src/
 │   ├── data.py
@@ -154,60 +122,364 @@ project/
 │   ├── predict.py
 │   ├── visualisation.py
 │   ├── error.py
-│   ├── logger.py
+│   ├── unknown.py
+│   └── logger.py
 │
 ├── models/
-│   ├── resnet_cifar10.keras
+│   └── resnet_cifar10.pth
 │
 ├── outputs/
-│   ├── history.pkl
 │   ├── reports/
 │   ├── plots/
+│   └── predictions/
 │
-├── inputs/
-│   ├── sample_image.jpg
-│
-├── main.py
-├── api.py
-├── requirements.txt
+└── data/
+```
 
-# KeyResults
-Final accuracy: ~65–75% (depending on unknown thresholding strategy)
-Unknown detection improves real-world robustness but reduces overall accuracy slightly
-ResNet18 significantly outperforms baseline CNN in convergence stability
+---
 
-# KnownLimitations
-CIFAR-10 resolution (32x32) limits feature richness
-Unknown class is artificially constructed (not true OOD distribution)
-Softmax-based uncertainty is not perfect for OOD detection
-CPU training significantly slower than GPU
+## Model Architecture
 
-# FutureImprovements
-Replace softmax OOD detection with:
-Temperature scaling
-MC Dropout
-Energy-based models
-Fine-tune pretrained ResNet50
-Add HuggingFace + Gradio deployment
-Convert pipeline into Dockerized microservice
-Add real-time webcam inference
+The classifier uses a custom ResNet18 architecture consisting of:
 
-# HowToRun
-pip install -r requirements.txt
+- Residual blocks
+- Batch normalization
+- ReLU activations
+- Skip connections
+- Global average pooling
+- Fully connected classification head
 
-python main.py
+Output classes:
 
-For API:
+- 10 CIFAR-10 classes
+- 1 Unknown class
 
+Total output classes: 11
+
+---
+
+## Training Configuration
+
+### Optimizer
+
+Adam
+
+### Loss Function
+
+Cross Entropy Loss with Label Smoothing
+
+```python
+nn.CrossEntropyLoss(label_smoothing=0.1)
+```
+
+### Learning Rate
+
+```python
+1e-4
+```
+
+### Regularization
+
+```python
+weight_decay = 1e-4
+```
+
+### Scheduler
+
+```python
+ReduceLROnPlateau
+```
+
+### Early Stopping
+
+Patience:
+
+```python
+5 epochs
+```
+
+---
+
+## Results
+
+### Classification Performance
+
+Overall test accuracy:
+
+```text
+88%
+```
+
+Macro F1 Score:
+
+```text
+88%
+```
+
+Weighted F1 Score:
+
+```text
+88%
+```
+
+Correct predictions:
+
+```text
+Approximately 9,680
+```
+
+Misclassifications:
+
+```text
+Approximately 1,320
+```
+
+---
+
+## Class-wise Performance
+
+### Strongest Classes
+
+- Automobile
+- Ship
+- Horse
+- Truck
+- Airplane
+
+These classes achieved precision and recall values above 90%.
+
+### Most Challenging Classes
+
+- Cat
+- Dog
+- Bird
+
+Performance was lower due to visual similarity and higher intra-class variation.
+
+### Unknown Detection
+
+Unknown class metrics:
+
+```text
+Precision: 67%
+Recall: 67%
+F1 Score: 67%
+```
+
+The model successfully identified approximately 670 previously unseen images.
+
+---
+
+## Challenges Encountered
+
+### Overfitting
+
+Problem:
+
+Training accuracy exceeded validation accuracy significantly.
+
+Solution:
+
+- Data augmentation
+- Weight decay
+- Label smoothing
+- Learning rate scheduling
+- Early stopping
+
+---
+
+### CUDA Memory Errors
+
+Problem:
+
+GPU memory exhaustion during evaluation and visualization.
+
+Solution:
+
+- Batch-wise inference
+- Proper tensor cleanup
+- Efficient checkpoint loading
+
+---
+
+### DataLoader Failures on Windows
+
+Problem:
+
+Multiprocessing worker crashes and shared memory errors.
+
+Solution:
+
+```python
+num_workers=0
+```
+
+---
+
+### Tensor Shape Mismatches
+
+Problem:
+
+Visualization and inference errors caused by inconsistent tensor formats.
+
+Solution:
+
+Careful conversion between:
+
+```text
+NCHW
+```
+
+and
+
+```text
+NHWC
+```
+
+formats.
+
+---
+
+### Checkpoint Recovery
+
+Problem:
+
+Training could not resume correctly after interruptions.
+
+Solution:
+
+Full checkpoint saving and restoration including:
+
+- Model state
+- Optimizer state
+- Scheduler state
+- Epoch number
+- Best validation loss
+
+---
+
+## API Usage
+
+### Start FastAPI
+
+```bash
 uvicorn api:app --reload
+```
 
-# AuthorNotes
+### Health Endpoint
 
-This project demonstrates full-stack ML engineering:
+```http
+GET /health
+```
 
-Data engineering
-Model design
-Training orchestration
-Evaluation pipeline
-Deployment via API
-Uncertainty modeling
+### Prediction Endpoint
+
+```http
+POST /predict
+```
+
+Supported formats:
+
+- JPG
+- JPEG
+- PNG
+- BMP
+- WEBP
+
+---
+
+## Gradio Application
+
+Run locally:
+
+```bash
+python app.py
+```
+
+Features:
+
+- Image upload
+- Top-3 predictions
+- Confidence scores
+- Unknown detection
+
+---
+
+## Deployment
+
+The application is deployed using:
+
+- Hugging Face Spaces
+- Gradio
+- PyTorch
+
+Deployment supports real-time image classification directly through the browser.
+
+---
+
+## Technologies Used
+
+### Machine Learning
+
+- PyTorch
+- Torchvision
+- NumPy
+- Scikit-learn
+
+### Visualization
+
+- Matplotlib
+
+### Backend
+
+- FastAPI
+- Uvicorn
+
+### Frontend
+
+- Gradio
+
+### Deployment
+
+- Hugging Face Spaces
+
+---
+
+## Future Improvements
+
+Potential enhancements include:
+
+- Confidence calibration
+- OpenMax-based unknown detection
+- Monte Carlo Dropout uncertainty estimation
+- Vision Transformers
+- ONNX model optimization
+- Docker containerization
+- CI/CD deployment pipelines
+- Explainable AI using Grad-CAM
+
+---
+
+## Key Learning Outcomes
+
+This project provided hands-on experience with:
+
+- Deep learning model development
+- Open-set recognition
+- PyTorch training workflows
+- Model checkpointing
+- Error analysis
+- API development
+- Interactive ML applications
+- Cloud deployment
+- Production-oriented machine learning practices
+
+---
+
+## Author
+
+Vardah Rehman
+
+Machine Learning Engineer
+
+Dublin, Ireland
