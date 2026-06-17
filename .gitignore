@@ -1,0 +1,23 @@
+# datasets
+data/
+
+# trained models
+models/
+
+# outputs
+outputs/
+
+# python
+__pycache__/
+*.pyc
+
+# virtual env
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# logs
+*.log

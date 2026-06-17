@@ -1,0 +1,18 @@
+<<<<<<< HEAD
+torch
+torchvision
+numpy
+pillow
+gradio
+matplotlib
+scikit-learn
+=======
+tensorflow
+numpy
+pillow
+gradio
+scikit-learn
+matplotlib
+fastapi
+uvicorn
+>>>>>>> f6f5f2d59c1510ba90544ba7d1a2d4cc3c14dd9f
